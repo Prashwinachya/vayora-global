@@ -1,0 +1,203 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --navy: #101d32;
+    --gold: #b18a48;
+    --ivory: #f5f1e9;
+    --header-height: 84px;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Prevents any stray horizontal overflow on small screens. */
+    overflow-x: hidden;
+    scroll-padding-top: calc(var(--header-height) + 16px);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ivory-200 font-sans text-navy-900 antialiased;
+    overflow-x: hidden;
+    font-feature-settings: 'kern' 1, 'liga' 1, 'cv11' 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Headings take their colour from the surrounding section so they stay
+     legible on ivory and navy alike — `body` supplies the navy default. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif font-normal tracking-tight;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: rgba(177, 138, 72, 0.28);
+    color: #101d32;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Slim branded scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #ede6da;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(16, 29, 50, 0.28);
+    border: 2px solid #ede6da;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(177, 138, 72, 0.85);
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-12;
+  }
+
+  .kicker {
+    @apply font-sans text-[11px] font-medium uppercase tracking-kicker;
+  }
+
+  .rule-gold {
+    @apply block h-px w-12 bg-gold-500;
+  }
+
+  .hairline {
+    @apply border-navy-900/10;
+  }
+
+  .hairline-light {
+    @apply border-white/12;
+  }
+
+  /* Underline that grows on hover — used across nav and links. */
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    height: 1px;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left;
+    background: currentColor;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after,
+  .link-underline[data-active='true']::after {
+    transform: scaleX(1);
+  }
+
+  .surface {
+    @apply border border-navy-900/10 bg-white;
+  }
+
+  .glass-navy {
+    background: rgba(16, 29, 50, 0.72);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .glass-ivory {
+    background: rgba(245, 241, 233, 0.82);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .gold-text {
+    background: linear-gradient(115deg, #8e6c33 0%, #b18a48 45%, #dcc28f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .grain-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: theme('backgroundImage.grain');
+    opacity: 0.4;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Long-form editorial copy in the admin and about pages. */
+  .editorial p {
+    @apply mb-5 text-[15px] leading-[1.85] text-navy-900/72;
+  }
+  .editorial p:last-child {
+    @apply mb-0;
+  }
+}
+
+@layer utilities {
+  .text-navy-900\/72 {
+    color: rgb(16 29 50 / 0.72);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

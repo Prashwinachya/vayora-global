@@ -1,0 +1,31 @@
+{
+  "name": "vayora-global",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VAYORA GLOBAL — Beyond Borders. Beyond Business. Premium international import & export website with a working Express + PostgreSQL/Prisma backend.",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:client": "npm --workspace client run dev",
+    "build": "npm --workspace server run build && npm --workspace client run build",
+    "start": "npm --workspace server run start",
+    "preview": "npm --workspace client run preview",
+    "db:generate": "npm --workspace server run db:generate",
+    "db:migrate": "npm --workspace server run db:migrate",
+    "db:seed": "npm --workspace server run db:seed",
+    "db:reset": "npm --workspace server run db:reset",
+    "db:studio": "npm --workspace server run db:studio",
+    "typecheck": "npm --workspace server run typecheck && npm --workspace client run typecheck",
+    "test:api": "npm --workspace server run test:api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

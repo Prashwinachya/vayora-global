@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+.npm/
+
+# build output
+client/dist/
+server/dist/
+
+# local database cluster (development only)
+.pgdata/
+
+# environment
+.env
+.env.local
+.env.*.local
+
+# logs
+*.log
+server.log
+npm-debug.log*
+
+# editor / os
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# prisma
+server/prisma/*.db
+server/prisma/*.db-journal
+
+# misc
+.tmp/
+.cache/
+*.tsbuildinfo

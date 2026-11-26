@@ -1,0 +1,188 @@
+// VAYORA GLOBAL — database schema
+// Provider: PostgreSQL (works with any Postgres-compatible host, incl. Supabase)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Website administrators allowed into the dashboard.
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("admin")
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admins")
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum EnquiryType {
+  BUYER
+  SUPPLIER
+  SOURCING
+  GENERAL
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  CONTACTED
+  QUOTED
+  CLOSED
+  SPAM
+}
+
+/// Product categories / trade divisions shown on the catalogue page.
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  /// Lucide icon name rendered on the client (e.g. "Ship", "Plane").
+  icon        String?
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@map("categories")
+}
+
+/// Catalogue item. Editable from the admin dashboard.
+model Product {
+  id               String        @id @default(cuid())
+  name             String
+  slug             String        @unique
+  sku              String?       @unique
+  shortDescription String
+  description      String
+  /// Country / region of origin.
+  origin           String?
+  /// Harmonised System customs code.
+  hsCode           String?
+  /// Unit of measure (MT, FCL, 20FT, PCS, KG ...).
+  unit             String        @default("MT")
+  minOrderQty      String?
+  packaging        String?
+  incoterms        String?
+  leadTime         String?
+  imageUrl         String?
+  gallery          String[]      @default([])
+  /// Free-form key/value pairs rendered as a specification table.
+  specs            Json?
+  featured         Boolean       @default(false)
+  status           ProductStatus @default(ACTIVE)
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  enquiries Enquiry[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([featured])
+  @@map("products")
+}
+
+/// Inbound enquiry captured from any website form.
+model Enquiry {
+  id        String  @id @default(cuid())
+  /// Human friendly reference shown to the visitor (e.g. VG-7F3A21).
+  reference String  @unique
+  type      EnquiryType   @default(GENERAL)
+  status    EnquiryStatus @default(NEW)
+
+  fullName String
+  email    String
+  phone    String?
+  company  String?
+  country  String?
+  jobTitle String?
+
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  quantity    String?
+  targetPrice String?
+  incoterm    String?
+  destination String?
+  subject     String?
+  message     String
+
+  /// Page or section that produced the enquiry (for attribution).
+  source    String?
+  adminNotes String?
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  activities EnquiryActivity[]
+
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+  @@map("enquiries")
+}
+
+/// Audit trail / status history for an enquiry.
+model EnquiryActivity {
+  id        String         @id @default(cuid())
+  enquiryId String
+  enquiry   Enquiry        @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  fromStatus EnquiryStatus?
+  toStatus   EnquiryStatus?
+  actor     String?
+  createdAt DateTime       @default(now())
+
+  @@index([enquiryId])
+  @@map("enquiry_activities")
+}
+
+/// Editable company details (single row, id = "singleton").
+model SiteSetting {
+  id          String @id @default("singleton")
+  companyName String @default("VAYORA GLOBAL")
+  legalName   String?
+  tagline     String @default("Beyond Borders. Beyond Business.")
+  intro       String?
+  aboutText   String?
+  mission     String?
+  vision      String?
+  /// Array of { title, description, icon }
+  values      Json?
+  email       String?
+  phone       String?
+  whatsapp    String?
+  addressLine String?
+  city        String?
+  country     String?
+  postalCode  String?
+  /// Array of { label, url, icon }
+  socials     Json?
+  /// Array of { label, value, note } — freely editable trade capabilities.
+  capabilities Json?
+  updatedAt   DateTime @updatedAt
+
+  @@map("site_settings")
+}
