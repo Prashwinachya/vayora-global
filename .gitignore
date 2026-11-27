@@ -10,10 +10,20 @@ server/generated/
 # local database cluster (development only)
 .pgdata/
 
-# environment
+# environment files and local credentials
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.*.example
+
+# private keys and credential files
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+secrets/
 
 # logs
 *.log
