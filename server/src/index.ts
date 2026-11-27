@@ -4,8 +4,7 @@ import { fileURLToPath } from 'node:url';
 import compression from 'compression';
 import cors from 'cors';
 import express from 'express';
-import helmet from 'helmet';
-import type { HelmetOptions } from 'helmet';
+import { default as helmet } from 'helmet';
 import morgan from 'morgan';
 import { corsOrigins, env, isProduction, mailConfigured } from './env.js';
 import { verifyMailer } from './mailer.js';
@@ -23,17 +22,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.resolve(HERE, '../../client/dist');
 
 const app = express();
-// Helmet 8's bundled declarations can resolve as a module namespace in some
-// deployment TypeScript builds, even though the runtime default export is callable.
-const helmetMiddleware = helmet as unknown as (
-  options?: Readonly<HelmetOptions>,
-) => express.RequestHandler;
 
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
 app.use(
-  helmetMiddleware({
+  helmet({
     // The SPA uses inline styles produced by the animation layer; a strict CSP
     // would break it. Other helmet protections stay enabled.
     contentSecurityPolicy: false,
