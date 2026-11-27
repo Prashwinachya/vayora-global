@@ -1,4 +1,4 @@
-import type { Category, Product } from '@prisma/client';
+import type { Category, Product } from '../generated/prisma/client.js';
 
 export type ProductWithCategory = Product & { category?: Category | null };
 

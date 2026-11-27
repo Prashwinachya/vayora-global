@@ -68,9 +68,7 @@ export const enquiryCreateSchema = z.object({
   source: trimmed(120).optional().or(z.literal('')),
   /** Hidden anti-spam field — must remain empty. */
   honeypot: trimmed(120).optional().or(z.literal('')),
-  consent: z.literal(true, {
-    errorMap: () => ({ message: 'Please accept the privacy notice so we can reply to you' }),
-  }),
+  consent: z.literal(true, { error: 'Please accept the privacy notice so we can reply to you' }),
 });
 
 export const enquiryListSchema = z.object({

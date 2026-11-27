@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma } from '../../generated/prisma/client.js';
 import { Router } from 'express';
 import { requireAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';

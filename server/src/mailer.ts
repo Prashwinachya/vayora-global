@@ -1,6 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env, mailConfigured } from './env.js';
-import type { Enquiry } from '@prisma/client';
+import type { Enquiry } from '../generated/prisma/client.js';
 
 let transporter: Transporter | null = null;
 
@@ -28,10 +28,29 @@ const NAVY = '#101D32';
 const GOLD = '#B18A48';
 const IVORY = '#F5F1E9';
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    switch (character) {
+      case '&':
+        return '&amp;';
+      case '<':
+        return '&lt;';
+      case '>':
+        return '&gt;';
+      case '"':
+        return '&quot;';
+      case "'":
+        return '&#39;';
+      default:
+        return character;
+    }
+  });
+}
+
 function shell(title: string, body: string): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${title}</title></head>
+<title>${escapeHtml(title)}</title></head>
 <body style="margin:0;padding:0;background:${IVORY};font-family:Georgia,'Times New Roman',serif;color:${NAVY};">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${IVORY};padding:32px 12px;">
     <tr><td align="center">
@@ -57,7 +76,7 @@ function rows(items: Array<[string, string | null | undefined]>): string {
     .filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== '')
     .map(
       ([label, value]) =>
-        `<tr><td style="padding:6px 12px 6px 0;color:rgba(16,29,50,0.55);white-space:nowrap;vertical-align:top;">${label}</td><td style="padding:6px 0;color:${NAVY};">${String(value)}</td></tr>`,
+        `<tr><td style="padding:6px 12px 6px 0;color:rgba(16,29,50,0.55);white-space:nowrap;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:6px 0;color:${NAVY};">${escapeHtml(String(value))}</td></tr>`,
     )
     .join('');
 }
@@ -108,8 +127,8 @@ export async function sendEnquiryNotification(enquiry: Enquiry, productName?: st
   const label = TYPE_LABEL[enquiry.type];
 
   const body = `
-    <h1 style="margin:0 0 6px;font-family:Georgia,serif;font-size:22px;color:${NAVY};">New ${label}</h1>
-    <p style="margin:0 0 20px;color:rgba(16,29,50,0.65);">Reference <strong style="color:${NAVY};">${enquiry.reference}</strong></p>
+    <h1 style="margin:0 0 6px;font-family:Georgia,serif;font-size:22px;color:${NAVY};">New ${escapeHtml(label)}</h1>
+    <p style="margin:0 0 20px;color:rgba(16,29,50,0.65);">Reference <strong style="color:${NAVY};">${escapeHtml(enquiry.reference)}</strong></p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;font-size:13px;">
       ${rows([
         ['Name', enquiry.fullName],
@@ -125,8 +144,8 @@ export async function sendEnquiryNotification(enquiry: Enquiry, productName?: st
         ['Subject', enquiry.subject],
       ])}
     </table>
-    <div style="margin:24px 0 0;padding:18px;background:${IVORY};border-left:3px solid ${GOLD};font-size:13px;white-space:pre-wrap;">${enquiry.message}</div>
-    <p style="margin:26px 0 0;font-size:12px;color:rgba(16,29,50,0.55);">Reply directly to this e-mail to reach ${enquiry.fullName}.</p>
+    <div style="margin:24px 0 0;padding:18px;background:${IVORY};border-left:3px solid ${GOLD};font-size:13px;white-space:pre-wrap;">${escapeHtml(enquiry.message)}</div>
+    <p style="margin:26px 0 0;font-size:12px;color:rgba(16,29,50,0.55);">Reply directly to this e-mail to reach ${escapeHtml(enquiry.fullName)}.</p>
   `;
 
   return deliver({
@@ -140,15 +159,15 @@ export async function sendEnquiryNotification(enquiry: Enquiry, productName?: st
 /** Confirmation delivered to the visitor who submitted the form. */
 export async function sendEnquiryAcknowledgement(enquiry: Enquiry, productName?: string) {
   const body = `
-    <h1 style="margin:0 0 14px;font-family:Georgia,serif;font-size:22px;color:${NAVY};">Thank you, ${enquiry.fullName.split(' ')[0]}.</h1>
-    <p style="margin:0 0 16px;">We have received your ${TYPE_LABEL[enquiry.type].toLowerCase()} and our trade desk is reviewing it.</p>
-    <p style="margin:0 0 20px;">Your reference number is <strong style="color:${GOLD};letter-spacing:0.12em;">${enquiry.reference}</strong>. Please quote it in any follow-up correspondence.</p>
+    <h1 style="margin:0 0 14px;font-family:Georgia,serif;font-size:22px;color:${NAVY};">Thank you, ${escapeHtml(enquiry.fullName.split(' ')[0] ?? '')}.</h1>
+    <p style="margin:0 0 16px;">We have received your ${escapeHtml(TYPE_LABEL[enquiry.type].toLowerCase())} and our trade desk is reviewing it.</p>
+    <p style="margin:0 0 20px;">Your reference number is <strong style="color:${GOLD};letter-spacing:0.12em;">${escapeHtml(enquiry.reference)}</strong>. Please quote it in any follow-up correspondence.</p>
     ${
       productName
-        ? `<p style="margin:0 0 20px;">Enquiry relates to: <strong>${productName}</strong></p>`
+        ? `<p style="margin:0 0 20px;">Enquiry relates to: <strong>${escapeHtml(productName)}</strong></p>`
         : ''
     }
-    <div style="margin:22px 0;padding:18px;background:${IVORY};border-left:3px solid ${GOLD};font-size:13px;white-space:pre-wrap;">${enquiry.message}</div>
+    <div style="margin:22px 0;padding:18px;background:${IVORY};border-left:3px solid ${GOLD};font-size:13px;white-space:pre-wrap;">${escapeHtml(enquiry.message)}</div>
     <p style="margin:0;">A member of our team will respond within one business day.</p>
   `;
 
@@ -163,7 +182,7 @@ export async function sendEnquiryAcknowledgement(enquiry: Enquiry, productName?:
 export async function sendStatusUpdate(enquiry: Enquiry, status: string) {
   const body = `
     <h1 style="margin:0 0 14px;font-family:Georgia,serif;font-size:22px;color:${NAVY};">Your enquiry has been updated</h1>
-    <p style="margin:0 0 16px;">Reference <strong style="color:${GOLD};">${enquiry.reference}</strong> is now marked as <strong>${status.replace('_', ' ').toLowerCase()}</strong>.</p>
+    <p style="margin:0 0 16px;">Reference <strong style="color:${GOLD};">${escapeHtml(enquiry.reference)}</strong> is now marked as <strong>${escapeHtml(status.replace('_', ' ').toLowerCase())}</strong>.</p>
     <p style="margin:0;">If you have any questions simply reply to this e-mail.</p>
   `;
   return deliver({

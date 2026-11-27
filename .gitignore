@@ -5,6 +5,7 @@ node_modules/
 # build output
 client/dist/
 server/dist/
+server/generated/
 
 # local database cluster (development only)
 .pgdata/

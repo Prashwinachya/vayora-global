@@ -6,10 +6,11 @@
  * from the admin dashboard.
  */
 import bcrypt from 'bcryptjs';
-import { PrismaClient, type Prisma } from '@prisma/client';
-import 'dotenv/config';
+import { Prisma } from '../generated/prisma/client.js';
+import { env } from '../src/env.js';
+import { createPrismaClient } from '../src/prisma-client.js';
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 const image = (prompt: string, size: 'landscape_4_3' | 'square_hd' | 'portrait_4_3' = 'landscape_4_3') =>
   `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=${size}`;
@@ -457,9 +458,12 @@ const products: SeedProduct[] = [
 
 async function main() {
   /* ---------------------------------------------------------------- Admin */
-  const adminEmail = (process.env.ADMIN_EMAIL ?? 'admin@vayoraglobal.com').toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD ?? 'Vayora@2026';
-  const adminName = process.env.ADMIN_NAME ?? 'Vayora Administrator';
+  const adminEmail = env.ADMIN_EMAIL?.toLowerCase();
+  const adminPassword = env.ADMIN_PASSWORD;
+  const adminName = env.ADMIN_NAME ?? 'Vayora Administrator';
+  if (!adminEmail || !adminPassword || adminPassword.length < 10) {
+    throw new Error('Set ADMIN_EMAIL and an ADMIN_PASSWORD of at least 10 characters before seeding.');
+  }
 
   const passwordHash = await bcrypt.hash(adminPassword, 12);
 

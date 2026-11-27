@@ -110,7 +110,7 @@ export default function AdminAccount() {
           <div className="flex items-start gap-3 border border-navy-900/10 bg-ivory-100 px-4 py-3">
             <Icon name="ShieldCheck" className="mt-0.5 h-4 w-4 shrink-0 text-navy-900/50" />
             <p className="text-[11.5px] leading-relaxed text-navy-900/60">
-              Sessions are protected with a signed token. Changing your password does not sign you out.
+              Sessions use a signed, HTTP-only cookie. Changing your password does not sign you out.
             </p>
           </div>
         </div>

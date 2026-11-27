@@ -1,13 +1,9 @@
-import { PrismaClient } from '@prisma/client';
 import { env, isProduction } from './env.js';
+import { createPrismaClient } from './prisma-client.js';
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const globalForPrisma = globalThis as typeof globalThis & { prisma?: ReturnType<typeof createPrismaClient> };
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: isProduction ? ['error'] : ['warn', 'error'],
-  });
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (!isProduction) {
   globalForPrisma.prisma = prisma;

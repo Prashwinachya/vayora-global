@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ApiError, api, tokenStore } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import type { AdminUser } from '../lib/types';
 
 interface AuthContextValue {
@@ -7,22 +7,16 @@ interface AuthContextValue {
   loading: boolean;
   authenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<AdminUser | null>(null);
-  const [loading, setLoading] = useState(() => Boolean(tokenStore.get()));
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = tokenStore.get();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
     let active = true;
     api
       .get<{ admin: AdminUser }>('/auth/me', true)
@@ -31,7 +25,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         if (!active) return;
-        tokenStore.clear();
         setAdmin(null);
       })
       .finally(() => {
@@ -44,17 +37,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const response = await api.post<{ token: string; admin: AdminUser }>(
+    const response = await api.post<{ admin: AdminUser }>(
       '/auth/login',
       { email, password },
       false,
     );
-    tokenStore.set(response.token);
     setAdmin(response.admin);
   }, []);
 
-  const logout = useCallback(() => {
-    tokenStore.clear();
+  const logout = useCallback(async () => {
+    await api.post('/auth/logout', undefined, true);
     setAdmin(null);
   }, []);
 

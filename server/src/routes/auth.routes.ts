@@ -1,6 +1,11 @@
 import bcrypt from 'bcryptjs';
 import { Router } from 'express';
-import { requireAdmin, signToken } from '../middleware/auth.js';
+import {
+  clearAdminSessionCookie,
+  requireAdmin,
+  setAdminSessionCookie,
+  signToken,
+} from '../middleware/auth.js';
 import { loginLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import { prisma } from '../prisma.js';
@@ -25,11 +30,17 @@ authRouter.post(
 
     const token = signToken({ sub: admin.id, email: admin.email, role: admin.role });
     await prisma.admin.update({ where: { id: admin.id }, data: { lastLoginAt: new Date() } });
+    setAdminSessionCookie(res, token);
 
     const { passwordHash: _passwordHash, ...safeAdmin } = admin;
-    res.json({ token, admin: safeAdmin });
+    res.json({ admin: safeAdmin });
   }),
 );
+
+authRouter.post('/logout', (_req, res) => {
+  clearAdminSessionCookie(res);
+  res.json({ ok: true });
+});
 
 authRouter.get(
   '/me',

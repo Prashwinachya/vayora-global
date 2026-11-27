@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'vayora.admin.token';
+const API_BASE = `${(import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '')}/api`;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -12,30 +12,6 @@ export class ApiError extends Error {
   }
 }
 
-export const tokenStore = {
-  get(): string | null {
-    try {
-      return window.localStorage.getItem(TOKEN_KEY);
-    } catch {
-      return null;
-    }
-  },
-  set(token: string) {
-    try {
-      window.localStorage.setItem(TOKEN_KEY, token);
-    } catch {
-      /* storage unavailable — session stays in memory only */
-    }
-  },
-  clear() {
-    try {
-      window.localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* ignore */
-    }
-  },
-};
-
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
@@ -46,18 +22,15 @@ interface RequestOptions {
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
   if (options.body !== undefined) headers['Content-Type'] = 'application/json';
-  if (options.auth) {
-    const token = tokenStore.get();
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
 
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       method: options.method ?? 'GET',
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       signal: options.signal,
+      credentials: 'include',
     });
   } catch (error) {
     if ((error as Error)?.name === 'AbortError') throw error;
@@ -90,9 +63,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 /** Streams an authenticated file download (CSV / JSON exports). */
 async function download(path: string, fallbackName: string): Promise<void> {
-  const token = tokenStore.get();
-  const response = await fetch(`/api${path}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  const response = await fetch(`${API_BASE}${path}`, {
+    credentials: 'include',
   });
 
   if (!response.ok) {

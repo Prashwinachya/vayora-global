@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, type EnquiryActivity } from '../../generated/prisma/client.js';
 import { Router } from 'express';
 import { sendEnquiryAcknowledgement, sendEnquiryNotification, sendStatusUpdate } from '../mailer.js';
 import { requireAdmin } from '../middleware/auth.js';
@@ -23,7 +23,11 @@ const STATUS_LABEL: Record<string, string> = {
   SPAM: 'Spam',
 };
 
-function serializeEnquiry(enquiry: any) {
+type EnquiryForSerialization = Prisma.EnquiryGetPayload<{
+  include: { product: { select: { id: true; name: true; slug: true } } };
+}> & { activities?: EnquiryActivity[] };
+
+function serializeEnquiry(enquiry: EnquiryForSerialization) {
   return {
     id: enquiry.id,
     reference: enquiry.reference,
@@ -48,7 +52,7 @@ function serializeEnquiry(enquiry: any) {
     product: enquiry.product
       ? { id: enquiry.product.id, name: enquiry.product.name, slug: enquiry.product.slug }
       : null,
-    activities: enquiry.activities?.map((activity: any) => ({
+    activities: enquiry.activities?.map((activity) => ({
       id: activity.id,
       type: activity.type,
       message: activity.message,
@@ -465,6 +469,7 @@ adminEnquiryRouter.post(
         activities: { orderBy: { createdAt: 'asc' } },
       },
     });
+    if (!updated) throw notFound('Enquiry not found.');
 
     res.status(201).json({ enquiry: serializeEnquiry(updated) });
   }),

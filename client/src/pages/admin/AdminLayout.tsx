@@ -201,11 +201,15 @@ export default function AdminLayout() {
       <ConfirmDialog
         open={confirmLogout}
         onClose={() => setConfirmLogout(false)}
-        onConfirm={() => {
-          logout();
-          setConfirmLogout(false);
-          toast.info('Signed out', 'You have been signed out of the console.');
-          navigate('/admin/login', { replace: true });
+        onConfirm={async () => {
+          try {
+            await logout();
+            setConfirmLogout(false);
+            toast.info('Signed out', 'You have been signed out of the console.');
+            navigate('/admin/login', { replace: true });
+          } catch {
+            toast.error('Could not sign out', 'Please check your connection and try again.');
+          }
         }}
         title="Sign out?"
         message="You will need to sign in again to manage products, enquiries and settings."

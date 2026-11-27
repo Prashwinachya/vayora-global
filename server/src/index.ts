@@ -15,13 +15,15 @@ import { adminCategoryRouter, categoryRouter } from './routes/category.routes.js
 import { adminEnquiryRouter, enquiryRouter } from './routes/enquiry.routes.js';
 import { adminProductRouter, productRouter } from './routes/product.routes.js';
 import { adminSettingsRouter, publicSettingsRouter } from './routes/settings.routes.js';
-import { asyncHandler, errorHandler, notFoundHandler } from './utils/http.js';
+import { asyncHandler, errorHandler, forbidden, notFoundHandler } from './utils/http.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** Compiled output lives in server/dist, so the client build sits two levels up. */
 const CLIENT_DIST = path.resolve(HERE, '../../client/dist');
 
 const app = express();
+
+export default app;
 
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
@@ -45,12 +47,23 @@ app.use(
       callback(null, corsOrigins.includes(origin));
     },
     credentials: true,
+    exposedHeaders: ['Content-Disposition'],
   }),
 );
 
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use('/api', (req, _res, next) => {
+  if (isProduction && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    const origin = req.get('origin');
+    if (!origin || !corsOrigins.includes(origin)) {
+      next(forbidden('Request origin is not allowed.'));
+      return;
+    }
+  }
+  next();
+});
 
 if (!isProduction) {
   app.use(morgan('dev'));
@@ -156,8 +169,10 @@ async function bootstrap() {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
-bootstrap().catch((error) => {
-  // eslint-disable-next-line no-console
-  console.error('[api] failed to start:', error);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  bootstrap().catch((error) => {
+    // eslint-disable-next-line no-console
+    console.error('[api] failed to start:', error);
+    process.exit(1);
+  });
+}

@@ -36,14 +36,15 @@ const formSchema = z.object({
   subject: z.string().trim().max(180).optional().or(z.literal('')),
   message: z.string().trim().min(10, 'Please tell us a little more (10 characters minimum)').max(4000),
   consent: z.literal(true, {
-    errorMap: () => ({ message: 'Please accept the privacy notice so we can reply to you' }),
+    error: 'Please accept the privacy notice so we can reply to you',
   }),
 });
 
 type FormValues = z.infer<typeof formSchema>;
-type FieldErrors = Partial<Record<keyof FormValues | 'honeypot', string>>;
+type FormState = Omit<FormValues, 'consent'> & { consent: boolean };
+type FieldErrors = Partial<Record<keyof FormState | 'honeypot', string>>;
 
-const EMPTY: FormValues = {
+const EMPTY: FormState = {
   type: 'BUYER',
   fullName: '',
   email: '',
@@ -57,7 +58,7 @@ const EMPTY: FormValues = {
   destination: '',
   subject: '',
   message: '',
-  consent: false as true,
+  consent: false,
 };
 
 export interface EnquiryFormProps {
@@ -83,14 +84,14 @@ export function EnquiryForm({
   onSuccess,
 }: EnquiryFormProps) {
   const { settings } = useSettings();
-  const [values, setValues] = useState<FormValues>({ ...EMPTY, type: defaultType });
+  const [values, setValues] = useState<FormState>({ ...EMPTY, type: defaultType });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ reference: string; emailSent: boolean } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const type = lockType ? defaultType : values.type;
-  const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
+  const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setValues((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   };
@@ -109,7 +110,7 @@ export function EnquiryForm({
     if (!parsed.success) {
       const flat = parsed.error.flatten().fieldErrors;
       const next: FieldErrors = {};
-      (Object.keys(flat) as Array<keyof FormValues>).forEach((key) => {
+      (Object.keys(flat) as Array<keyof FormState>).forEach((key) => {
         const message = flat[key]?.[0];
         if (message) next[key] = message;
       });
@@ -387,7 +388,7 @@ export function EnquiryForm({
       <div className="mt-6">
         <Checkbox
           checked={values.consent}
-          onChange={(event) => set('consent', event.target.checked as true)}
+          onChange={(event) => set('consent', event.target.checked)}
           error={errors.consent}
           label={
             <>

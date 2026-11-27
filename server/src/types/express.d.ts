@@ -1,4 +1,4 @@
-import type { Admin } from '@prisma/client';
+import type { Admin } from '../../generated/prisma/client.js';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
