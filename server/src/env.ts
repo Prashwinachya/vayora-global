@@ -49,10 +49,12 @@ export const env = parsed.data;
 
 export const isProduction = env.NODE_ENV === 'production';
 
-export const corsOrigins = (env.CORS_ORIGINS ?? env.CLIENT_URL)
+const configuredCorsOrigins = (env.CORS_ORIGINS ?? env.CLIENT_URL)
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
+
+export const corsOrigins = [...new Set(['https://vayora-global.vercel.app', ...configuredCorsOrigins])];
 
 /** SMTP is only attempted when explicitly enabled and a host is configured. */
 export const mailConfigured = Boolean(env.MAIL_ENABLED && env.SMTP_HOST);
