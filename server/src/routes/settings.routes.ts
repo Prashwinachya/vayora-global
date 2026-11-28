@@ -1,5 +1,5 @@
 import { Prisma } from '../../generated/prisma/client.js';
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import { requireAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { prisma } from '../prisma.js';
@@ -43,7 +43,7 @@ async function ensureSettings() {
 
 publicSettingsRouter.get(
   '/',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (_req: Request, res: Response) => {
     const settings = await ensureSettings();
     res.json({ settings: serializeSettings(settings) });
   }),
@@ -54,7 +54,7 @@ adminSettingsRouter.use(requireAdmin);
 
 adminSettingsRouter.get(
   '/',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (_req: Request, res: Response) => {
     const settings = await ensureSettings();
     res.json({ settings: serializeSettings(settings) });
   }),
@@ -63,7 +63,7 @@ adminSettingsRouter.get(
 adminSettingsRouter.put(
   '/',
   validate(settingsUpdateSchema),
-  asyncHandler(async (req, res) => {
+  asyncHandler(async (req: Request, res: Response) => {
     await ensureSettings();
     const body = req.body;
 
