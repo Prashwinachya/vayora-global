@@ -21,7 +21,7 @@ export const conflict = (message: string) => new HttpError(409, message);
 /** Wraps async route handlers so rejected promises reach the error middleware. */
 export const asyncHandler =
   <T extends RequestHandler>(handler: T): RequestHandler =>
-  (req, res, next) => {
+  (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(handler(req, res, next)).catch(next);
   };
 
@@ -86,7 +86,7 @@ export function clientIp(req: Request): string | undefined {
   return req.ip;
 }
 
-export const notFoundHandler: RequestHandler = (req, _res, next) => {
+export const notFoundHandler: RequestHandler = (req: Request, _res: Response, next: NextFunction) => {
   next(new HttpError(404, `Route not found: ${req.method} ${req.originalUrl}`));
 };
 
