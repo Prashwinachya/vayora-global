@@ -1,5 +1,6 @@
 import { Prisma, type EnquiryActivity } from '../../generated/prisma/client.js';
 import { Router } from 'express';
+import { Resend } from 'resend';
 import { sendEnquiryAcknowledgement, sendEnquiryNotification, sendStatusUpdate } from '../mailer.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { enquiryLimiter } from '../middleware/rateLimit.js';
@@ -13,6 +14,8 @@ import {
   enquiryUpdateSchema,
 } from '../schemas.js';
 import { asyncHandler, clientIp, createReference, notFound, toCsv } from '../utils/http.js';
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 const STATUS_LABEL: Record<string, string> = {
   NEW: 'New',
@@ -62,6 +65,25 @@ function serializeEnquiry(enquiry: EnquiryForSerialization) {
       createdAt: activity.createdAt,
     })),
   };
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    switch (character) {
+      case '&':
+        return '&amp;';
+      case '<':
+        return '&lt;';
+      case '>':
+        return '&gt;';
+      case '"':
+        return '&quot;';
+      case "'":
+        return '&#39;';
+      default:
+        return character;
+    }
+  });
 }
 
 /* Public submission ------------------------------------------------------- */
@@ -120,6 +142,28 @@ enquiryRouter.post(
       },
       include: { product: true },
     });
+
+    if (!isSpam) {
+      const fields = Object.entries(body)
+        .filter(([key, value]) => key !== 'honeypot' && key !== 'consent' && value !== undefined && String(value).trim())
+        .map(([key, value]) => {
+          const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, (character) => character.toUpperCase());
+          return `<tr><th style="padding:8px 12px 8px 0;text-align:left;vertical-align:top;color:#667085;">${escapeHtml(label)}</th><td style="padding:8px 0;white-space:pre-wrap;">${escapeHtml(String(value))}</td></tr>`;
+        })
+        .join('');
+
+      try {
+        const { error } = await resend.emails.send({
+          from: 'Vayora Global <onboarding@resend.dev>',
+          to: process.env.ALERT_EMAIL || 'vayglobalixe@gmail.com',
+          subject: `New Website Enquiry from ${body.fullName}`,
+          html: `<div style="max-width:640px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#101D32;"><h1 style="font-size:22px;">New Website Enquiry</h1><table style="width:100%;border-collapse:collapse;">${fields}</table></div>`,
+        });
+        if (error) console.error('[resend] Failed to send new enquiry alert:', error);
+      } catch (error) {
+        console.error('[resend] Failed to send new enquiry alert:', error);
+      }
+    }
 
     let emailSent = false;
     if (!isSpam) {
