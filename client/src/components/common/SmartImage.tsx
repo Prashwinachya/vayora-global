@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties } from 'react';
+import { resolveImageSource } from '../../lib/media';
 import { cn } from '../../lib/utils';
 
 interface SmartImageProps {
@@ -31,8 +32,9 @@ export function SmartImage({
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
+  const imageSrc = resolveImageSource(src);
 
-  const showFallback = !src || failed;
+  const showFallback = !imageSrc || failed;
   // React 18 expects the lowercase DOM attribute name for fetch priority.
   const priorityAttrs = priority ? ({ fetchpriority: 'high' } as Record<string, string>) : undefined;
 
@@ -50,7 +52,7 @@ export function SmartImage({
       ) : (
         <img
           ref={ref}
-          src={src}
+          src={imageSrc}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"

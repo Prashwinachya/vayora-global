@@ -12,42 +12,17 @@ import { createPrismaClient } from '../src/prisma-client.js';
 
 const prisma = createPrismaClient();
 
-const image = (prompt: string, size: 'landscape_4_3' | 'square_hd' | 'portrait_4_3' = 'landscape_4_3') =>
-  `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=${size}`;
+const image = (name: string) => `/images/${name}.jpg`;
 
 const PHOTO = {
-  heroContainerShip: image(
-    'cinematic aerial view of a massive container ship loaded with colourful containers crossing a calm ocean at golden hour, dramatic soft light, ultra realistic, wide angle, professional editorial photography, muted navy and warm gold tones',
-    'landscape_4_3',
-  ),
-  heroPort: image(
-    'aerial view of a large international container terminal at dusk, gantry cranes, neat rows of containers, long exposure ship trails, navy blue hour light with warm harbour lamps, cinematic, ultra realistic',
-    'landscape_4_3',
-  ),
-  cargoPlane: image(
-    'wide shot of a cargo freight aircraft being loaded at an international airport apron at sunrise, pallet loaders, ground crew, warm golden light, realistic documentary photography',
-    'landscape_4_3',
-  ),
-  warehouse: image(
-    'interior of an immaculate modern distribution warehouse, tall racking, palletised goods, forklift, polished concrete floor, soft daylight through roof windows, realistic industrial photography, neutral tones',
-    'landscape_4_3',
-  ),
-  portCranes: image(
-    'close up of ship to shore gantry cranes lifting a container from a vessel, industrial detail, overcast elegant light, deep blue and grey palette, realistic photography',
-    'landscape_4_3',
-  ),
-  worldMapTrade: image(
-    'abstract dark navy world map made of fine golden dotted trade routes connecting continents, elegant minimal luxury branding visual, no text, high detail',
-    'landscape_4_3',
-  ),
-  inspection: image(
-    'quality inspector in a warehouse checking packaged export goods on a pallet with a clipboard, clean modern facility, natural light, realistic corporate photography',
-    'landscape_4_3',
-  ),
-  documents: image(
-    'close up of international shipping documents, bill of lading and customs paperwork on an elegant dark desk with a fountain pen and soft lamp light, luxury corporate still life, no readable text',
-    'landscape_4_3',
-  ),
+  heroContainerShip: image('container-ship'),
+  heroPort: image('container-port'),
+  cargoPlane: image('cargo-plane'),
+  warehouse: image('warehouse'),
+  portCranes: image('container-port'),
+  worldMapTrade: image('container-port'),
+  inspection: image('warehouse'),
+  documents: image('trade-documents'),
 } as const;
 
 interface SeedProduct {
@@ -189,9 +164,7 @@ const products: SeedProduct[] = [
     incoterms: 'FOB · CFR · CIF',
     leadTime: '15–25 days from confirmed order',
     featured: true,
-    imageUrl: image(
-      'whole dried black peppercorns spilling from a small burlap sack onto a dark slate surface, luxury food styling, warm side light, high detail macro photography',
-    ),
+    imageUrl: image('spices'),
     gallery: [PHOTO.inspection],
     specs: [
       { label: 'Piperine', value: '3.5% min' },
@@ -213,9 +186,7 @@ const products: SeedProduct[] = [
     packaging: '20 kg / 25 kg cartons',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '15–25 days from confirmed order',
-    imageUrl: image(
-      'dried whole red chillies arranged in a shallow dark ceramic bowl, deep crimson tones, dramatic warm lighting, luxury culinary photography, high detail',
-    ),
+    imageUrl: image('spices'),
     specs: [
       { label: 'Colour (ASTA)', value: 'Declared per lot' },
       { label: 'Moisture', value: '11% max' },
@@ -236,9 +207,7 @@ const products: SeedProduct[] = [
     packaging: '25 kg / 50 kg PP or jute',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '15–25 days from confirmed order',
-    imageUrl: image(
-      'whole dried turmeric fingers and golden turmeric powder on a rustic dark stone surface, warm gold tones, luxury spice photography, high detail',
-    ),
+    imageUrl: image('spices'),
     specs: [
       { label: 'Curcumin', value: 'Determined per lot' },
       { label: 'Moisture', value: '10% max' },
@@ -259,9 +228,7 @@ const products: SeedProduct[] = [
     packaging: 'Paper cones in cartons or pallets',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '20–30 days from confirmed order',
-    imageUrl: image(
-      'neat rows of white cotton yarn cones in a bright textile mill, clean industrial photography, soft diffused light, shallow depth of field',
-    ),
+    imageUrl: image('textile-mill'),
     specs: [
       { label: 'Count', value: 'Ne 30/1 combed compact' },
       { label: 'CSP', value: 'Declared per lot' },
@@ -282,9 +249,7 @@ const products: SeedProduct[] = [
     packaging: 'Poly bag, bale or retail carton',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '30–45 days from confirmed order',
-    imageUrl: image(
-      'luxuriously folded neutral ivory and beige terry towels stacked on a clean surface in a bright studio, premium home textile product photography, soft shadows',
-    ),
+    imageUrl: image('textile-mill'),
     specs: [
       { label: 'Fabric', value: '100% cotton ring-spun terry' },
       { label: 'GSM range', value: '400–700 GSM' },
@@ -306,9 +271,7 @@ const products: SeedProduct[] = [
     incoterms: 'CFR · CIF',
     leadTime: '25–40 days from confirmed order',
     featured: true,
-    imageUrl: image(
-      'fresh raw shrimp on crushed ice in a stainless steel tray, clean cold blue-white lighting, premium seafood product photography, high detail',
-    ),
+    imageUrl: image('seafood'),
     specs: [
       { label: 'Form', value: 'Headless shell-on (HLSO)' },
       { label: 'Freezing', value: 'IQF' },
@@ -329,9 +292,7 @@ const products: SeedProduct[] = [
     packaging: '10 kg / 20 kg master cartons',
     incoterms: 'CFR · CIF',
     leadTime: '25–40 days from confirmed order',
-    imageUrl: image(
-      'frozen whole mackerel fish arranged in neat rows on ice in a cold storage facility, cool blue lighting, realistic industrial seafood photography',
-    ),
+    imageUrl: image('seafood'),
     specs: [
       { label: 'Size bands', value: 'Graded per buyer request' },
       { label: 'Freezing', value: 'Sea frozen / land frozen' },
@@ -352,9 +313,7 @@ const products: SeedProduct[] = [
     packaging: '50 kg bags · jumbo bags · bulk',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '20–35 days from confirmed order',
-    imageUrl: image(
-      'stacked grey cement bags on pallets inside a large industrial warehouse, neutral concrete tones, clean realistic industrial photography',
-    ),
+    imageUrl: image('warehouse'),
     specs: [
       { label: 'Grade', value: 'OPC 42.5 N' },
       { label: 'Setting time', value: 'Per applicable standard' },
@@ -375,9 +334,7 @@ const products: SeedProduct[] = [
     packaging: 'Cartons on export pallets',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '25–40 days from confirmed order',
-    imageUrl: image(
-      'elegant large format porcelain floor tiles in warm ivory and stone tones displayed in a bright minimalist showroom, architectural interior photography',
-    ),
+    imageUrl: image('warehouse'),
     specs: [
       { label: 'Formats', value: 'Standard · large format' },
       { label: 'Finish', value: 'Matt · polished · structured' },
@@ -398,9 +355,7 @@ const products: SeedProduct[] = [
     packaging: 'Bundled on pallets',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '20–35 days from confirmed order',
-    imageUrl: image(
-      'stacks of plain brown corrugated cardboard boxes in a clean packaging factory, industrial photography, warm neutral light, shallow depth of field',
-    ),
+    imageUrl: image('warehouse'),
     specs: [
       { label: 'Flute', value: 'B · C · BC · E profiles' },
       { label: 'Board grade', value: 'Selected against packing requirement' },
@@ -421,9 +376,7 @@ const products: SeedProduct[] = [
     packaging: 'Rolls on pallets or cartons',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '20–35 days from confirmed order',
-    imageUrl: image(
-      'large rolls of transparent polythene packaging film lined up in a modern factory, clean industrial photography, soft neutral lighting',
-    ),
+    imageUrl: image('warehouse'),
     specs: [
       { label: 'Thickness', value: 'Produced to specification' },
       { label: 'Width', value: 'Made to order' },
@@ -444,9 +397,7 @@ const products: SeedProduct[] = [
     packaging: 'Jumbo reels or sheets',
     incoterms: 'FOB · CFR · CIF',
     leadTime: '25–40 days from confirmed order',
-    imageUrl: image(
-      'huge paper reels stored in a paper mill warehouse, warm golden kraft tones, industrial documentary photography, clean composition',
-    ),
+    imageUrl: image('warehouse'),
     specs: [
       { label: 'GSM range', value: 'Agreed per order' },
       { label: 'Grade', value: 'Virgin · recycled' },
