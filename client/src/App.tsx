@@ -15,6 +15,7 @@ const Products = lazy(() => import('./pages/Products'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const HowWeWork = lazy(() => import('./pages/HowWeWork'));
 const Contact = lazy(() => import('./pages/Contact'));
+const AgriculturalExports = lazy(() => import('./pages/AgriculturalExports'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 /* Admin */
@@ -59,6 +60,7 @@ export default function App() {
           <Route path="/products/:slug" element={<Public><ProductDetail /></Public>} />
           <Route path="/how-we-work" element={<Public><HowWeWork /></Public>} />
           <Route path="/contact" element={<Public><Contact /></Public>} />
+          <Route path="/agricultural-exports" element={<Public><AgriculturalExports /></Public>} />
 
           {/* Admin */}
           <Route path="/admin/login" element={<AdminLogin />} />

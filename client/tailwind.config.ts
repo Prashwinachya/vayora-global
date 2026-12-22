@@ -42,6 +42,40 @@ const config: Config = {
           400: '#E0D6C4',
           500: '#CFC2AA',
         },
+        /* Export experience palette — obsidian studio, forest emerald,
+           metallic gold and a cool porcelain white. */
+        obsidian: {
+          DEFAULT: '#070908',
+          700: '#111614',
+          800: '#0B0F0D',
+          900: '#070908',
+          950: '#040504',
+        },
+        forest: {
+          DEFAULT: '#0D281E',
+          600: '#17452F',
+          700: '#123527',
+          800: '#0D281E',
+          900: '#081A13',
+        },
+        metal: {
+          DEFAULT: '#D4AF37',
+          200: '#F5E9C2',
+          300: '#F0DC9A',
+          400: '#E3C566',
+          500: '#D4AF37',
+          600: '#B4912C',
+          700: '#8E6C33',
+        },
+        porcelain: {
+          DEFAULT: '#F8F9FA',
+          100: '#FFFFFF',
+          200: '#F8F9FA',
+          300: '#E9ECEF',
+          400: '#CED4DA',
+          500: '#ADB5BD',
+          600: '#6C757D',
+        },
       },
       fontFamily: {
         display: ['"Cormorant Garamond"', 'Georgia', '"Times New Roman"', 'serif'],
@@ -92,6 +126,7 @@ const config: Config = {
       },
       transitionTimingFunction: {
         luxe: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        whip: 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
       keyframes: {
         'fade-up': {
@@ -119,6 +154,15 @@ const config: Config = {
           '0%,100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-8px)' },
         },
+        marquee: {
+          '0%': { transform: 'translate3d(0,0,0)' },
+          '100%': { transform: 'translate3d(-50%,0,0)' },
+        },
+        'pulse-ring': {
+          '0%': { transform: 'scale(0.9)', opacity: '0.55' },
+          '70%': { transform: 'scale(1.9)', opacity: '0' },
+          '100%': { transform: 'scale(1.9)', opacity: '0' },
+        },
       },
       animation: {
         'fade-up': 'fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
@@ -127,6 +171,8 @@ const config: Config = {
         'plane-drift': 'plane-drift 5s ease-in-out infinite',
         'trail-dash': 'trail-dash 2.4s cubic-bezier(0.22, 1, 0.36, 1) both',
         float: 'float 6s ease-in-out infinite',
+        marquee: 'marquee 30s linear infinite',
+        'pulse-ring': 'pulse-ring 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite',
       },
     },
   },

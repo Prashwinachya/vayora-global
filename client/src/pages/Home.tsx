@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/common/Icon';
@@ -11,12 +12,18 @@ import { CtaBand } from '../components/layout/CtaBand';
 import { ArrowLink, LinkButton } from '../components/ui/Button';
 import { ProductCardSkeleton } from '../components/ui/Feedback';
 import { ProductCard } from '../components/catalogue/ProductCard';
+import { LicenseAuthorityMarquee } from '../components/common/LicenseAuthorityMarquee';
 import { PROCESS_STEPS, SERVICES, PILLARS, HOME_MARQUEE } from '../lib/content';
 import { HERO_VIDEO_SRC, PHOTO } from '../lib/media';
 import { api } from '../lib/api';
 import { useAsync } from '../lib/hooks';
 import type { Product } from '../lib/types';
 import { useSettings } from '../context/SettingsContext';
+
+/* The 3D showcase pulls in three.js, so it is split into its own chunk. */
+const ExportShowcase = lazy(() =>
+  import('../components/exports/ExportShowcase').then((module) => ({ default: module.ExportShowcase })),
+);
 
 /* ------------------------------------------------------------------ Hero */
 
@@ -53,27 +60,27 @@ function Hero() {
         <div className="absolute inset-x-0 bottom-0 h-48 bg-[linear-gradient(180deg,transparent_0%,rgba(10,19,34,0.72)_58%,#0A1322_100%)]" />
       </div>
 
-      <div className="shell relative w-full pb-28 pt-[calc(var(--header-height)+48px)] sm:pb-24">
+      <div className="shell relative w-full pb-20 pt-[calc(var(--header-height)+24px)] sm:pb-20">
         <div className="max-w-3xl">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <LogoMark className="h-16 w-[86px] sm:h-20 sm:w-[108px]" tone="light" animate ariaLabel="VAYORA GLOBAL" />
+            <LogoMark className="h-14 w-[76px] sm:h-16 sm:w-[88px]" tone="light" animate ariaLabel="VAYORA GLOBAL" />
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.5 }}
-            className="mt-8 flex items-center gap-3"
+            className="mt-6 flex items-center gap-3"
           >
             <span className="block h-px w-10 bg-gold-400/80" />
             <span className="kicker text-gold-300">International Import &amp; Export</span>
           </motion.div>
 
-          <h1 className="mt-7 font-serif text-display-lg leading-[1.06] text-ivory-100 [text-shadow:0_2px_36px_rgba(6,12,22,0.55)]">
+          <h1 className="mt-5 font-serif text-display-lg leading-[1.02] text-ivory-100 [text-shadow:0_2px_36px_rgba(6,12,22,0.55)]">
             <SplitHeading text="Beyond Borders." delay={0.6} />
             <span className="mt-1 block text-gold-200 sm:mt-2">
               <SplitHeading text="Beyond Business." delay={0.95} />
@@ -84,7 +91,7 @@ function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 1.3, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-9 max-w-xl text-[16px] leading-[1.85] text-white/80"
+            className="mt-6 max-w-xl text-[15px] leading-[1.75] text-white/80"
           >
             {settings.intro ||
               'An international trading house connecting producers, manufacturers and buyers across continents through disciplined sourcing, transparent documentation and dependable logistics.'}
@@ -94,7 +101,7 @@ function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 1.5, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-10 flex flex-wrap items-center gap-4"
+            className="mt-8 flex flex-wrap items-center gap-3"
           >
             <LinkButton to="/contact" variant="gold" size="lg">
               Request a quote
@@ -114,7 +121,7 @@ function Hero() {
         className="absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-white/55 sm:flex"
       >
         <span className="font-sans text-[9.5px] uppercase tracking-[0.32em]">Scroll</span>
-        <span className="h-10 w-px bg-gradient-to-b from-white/50 to-transparent" />
+        <span className="h-7 w-px bg-gradient-to-b from-white/50 to-transparent" />
       </motion.div>
     </section>
   );
@@ -322,7 +329,16 @@ function FeaturedProducts() {
   );
 
   const products = data?.products ?? [];
-  if (!loading && (error || products.length === 0)) return null;
+  if (!loading && error) {
+    return (
+      <div className="border-y border-navy-900/10 bg-ivory-200 py-4">
+        <p className="shell text-[12px] text-navy-900/55" role="status">
+          Featured products are temporarily unavailable.
+        </p>
+      </div>
+    );
+  }
+  if (!loading && products.length === 0) return null;
 
   return (
     <Section tone="ivory" size="lg">
@@ -372,11 +388,24 @@ export default function Home() {
       <div className="border-y border-navy-900/10 bg-white py-6">
         <Marquee items={HOME_MARQUEE} />
       </div>
+      <LicenseAuthorityMarquee />
 
       <ServicesGrid />
       <PositioningBand />
       <ProcessStrip />
       <FeaturedProducts />
+
+      <Suspense
+        fallback={
+          <div
+            className="h-[min(76svh,700px)] min-h-[480px] bg-navy-950 max-md:h-[min(78svh,720px)] max-md:min-h-[560px]"
+            aria-hidden
+          />
+        }
+      >
+        <ExportShowcase />
+      </Suspense>
+
       <CtaBand />
     </>
   );

@@ -29,9 +29,9 @@ export function Section({
 }) {
   const spacing = {
     none: '',
-    sm: 'py-14 sm:py-16',
-    md: 'py-20 sm:py-28',
-    lg: 'py-24 sm:py-36',
+    sm: 'py-12 sm:py-14',
+    md: 'py-16 sm:py-20',
+    lg: 'py-20 sm:py-24',
   }[size];
 
   return (

@@ -30,6 +30,7 @@ export const FALLBACK_SETTINGS: SiteSettings = {
 interface SettingsContextValue {
   settings: SiteSettings;
   loading: boolean;
+  error: string | null;
   reload: () => void;
 }
 
@@ -38,18 +39,23 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(FALLBACK_SETTINGS);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError(null);
     api
       .get<{ settings: SiteSettings }>('/settings')
       .then((response) => {
         if (active) setSettings({ ...FALLBACK_SETTINGS, ...response.settings });
       })
       .catch(() => {
-        if (active) setSettings(FALLBACK_SETTINGS);
+        if (active) {
+          setSettings(FALLBACK_SETTINGS);
+          setError('Live company settings are unavailable; showing the site defaults.');
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -60,7 +66,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [nonce]);
 
   const reload = useCallback(() => setNonce((value) => value + 1), []);
-  const value = useMemo(() => ({ settings, loading, reload }), [settings, loading, reload]);
+  const value = useMemo(() => ({ settings, loading, error, reload }), [settings, loading, error, reload]);
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }

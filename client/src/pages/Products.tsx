@@ -131,6 +131,19 @@ export default function Products() {
             </div>
           </div>
 
+          {categoriesQuery.error ? (
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-navy-900/55" role="status">
+              <span>Categories are temporarily unavailable. Product search is still available.</span>
+              <button
+                type="button"
+                onClick={categoriesQuery.reload}
+                className="font-medium uppercase tracking-[0.12em] text-gold-700 transition-colors hover:text-gold-600"
+              >
+                Retry
+              </button>
+            </div>
+          ) : null}
+
           {categories.length ? (
             <div className="mt-4 flex flex-wrap gap-2">
               <button
@@ -185,7 +198,7 @@ export default function Products() {
           </div>
 
           {productsQuery.error ? (
-            <ErrorState message={productsQuery.error} onRetry={productsQuery.reload} />
+            <ErrorState message={productsQuery.error} onRetry={productsQuery.reload} className="py-8" />
           ) : productsQuery.loading ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, index) => (

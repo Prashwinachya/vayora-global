@@ -7,7 +7,7 @@ import { useContactDetails, useSettings } from '../../context/SettingsContext';
 import { mailtoHref, telHref, whatsappHref } from '../../lib/utils';
 
 export function Footer() {
-  const { settings } = useSettings();
+  const { settings, error } = useSettings();
   const { email, phone, whatsapp, address, hasAddress } = useContactDetails();
   const year = new Date().getFullYear();
 
@@ -101,6 +101,7 @@ export function Footer() {
               </li>
             ) : null}
           </ul>
+          {error ? <p className="mt-4 max-w-xs text-[11px] leading-relaxed text-white/40" role="status">{error}</p> : null}
 
           {settings.socials.length ? (
             <div className="mt-6 flex flex-wrap gap-3">

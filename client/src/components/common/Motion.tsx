@@ -18,11 +18,15 @@ export function Parallax({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+    layoutEffect: false,
+  });
   const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);
   const scaleValue = useTransform(scrollYProgress, [0, 0.5, 1], [1.06, 1, 1.06]);
 
-  if (reduced) return <div className={className}>{children}</div>;
+  if (reduced) return <div ref={ref} className={className}>{children}</div>;
 
   return (
     <div ref={ref} className={cn('relative', className)}>

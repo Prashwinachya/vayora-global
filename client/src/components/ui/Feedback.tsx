@@ -73,11 +73,20 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function ErrorState({
+  message,
+  onRetry,
+  className,
+}: {
+  message: string;
+  onRetry?: () => void;
+  className?: string;
+}) {
   return (
     <EmptyState
       title="We could not load this"
       message={message}
+      className={className}
       action={
         onRetry ? (
           <button

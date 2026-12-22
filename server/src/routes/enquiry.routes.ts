@@ -15,7 +15,9 @@ import {
 } from '../schemas.js';
 import { asyncHandler, clientIp, createReference, notFound, toCsv } from '../utils/http.js';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+/** Optional alert channel — the primary notifications go out through the SMTP mailer. */
+const resendApiKey = process.env.RESEND_API_KEY;
+const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 const STATUS_LABEL: Record<string, string> = {
   NEW: 'New',
@@ -152,16 +154,18 @@ enquiryRouter.post(
         })
         .join('');
 
-      try {
-        const { error } = await resend.emails.send({
-          from: 'Vayora Global <onboarding@resend.dev>',
-          to: process.env.ALERT_EMAIL || 'vayglobalixe@gmail.com',
-          subject: `New Website Enquiry from ${body.fullName}`,
-          html: `<div style="max-width:640px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#101D32;"><h1 style="font-size:22px;">New Website Enquiry</h1><table style="width:100%;border-collapse:collapse;">${fields}</table></div>`,
-        });
-        if (error) console.error('[resend] Failed to send new enquiry alert:', error);
-      } catch (error) {
-        console.error('[resend] Failed to send new enquiry alert:', error);
+      if (resend) {
+        try {
+          const { error } = await resend.emails.send({
+            from: 'Vayora Global <onboarding@resend.dev>',
+            to: process.env.ALERT_EMAIL || 'vayglobalixe@gmail.com',
+            subject: `New Website Enquiry from ${body.fullName}`,
+            html: `<div style="max-width:640px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#101D32;"><h1 style="font-size:22px;">New Website Enquiry</h1><table style="width:100%;border-collapse:collapse;">${fields}</table></div>`,
+          });
+          if (error) console.error('[resend] Failed to send new enquiry alert:', error);
+        } catch (error) {
+          console.error('[resend] Failed to send new enquiry alert:', error);
+        }
       }
     }
 

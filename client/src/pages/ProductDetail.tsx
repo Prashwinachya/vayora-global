@@ -39,7 +39,7 @@ export default function ProductDetail() {
   if (query.loading) {
     return (
       <div className="pt-[var(--header-height)]">
-        <LoadingBlock label="Loading product" />
+        <LoadingBlock label="Loading product" className="py-12" />
       </div>
     );
   }
@@ -47,20 +47,33 @@ export default function ProductDetail() {
   if (query.error || !product) {
     return (
       <div className="pt-[var(--header-height)]">
-        <div className="shell flex min-h-[60vh] flex-col items-center justify-center text-center">
+        <div className="shell flex min-h-[38svh] flex-col items-center justify-center py-12 text-center">
           <span className="flex h-14 w-14 items-center justify-center border border-navy-900/12 bg-ivory-200 text-navy-900/45">
             <Icon name="Package" className="h-6 w-6" />
           </span>
-          <h1 className="mt-6 font-serif text-[32px] text-navy-900">Product not found</h1>
+          <h1 className="mt-5 font-serif text-[30px] text-navy-900">
+            {query.error ? 'Product details unavailable' : 'Product not found'}
+          </h1>
           <p className="mt-3 max-w-md text-[14px] leading-relaxed text-navy-900/60">
             {query.error ?? 'That product is no longer in the catalogue.'}
           </p>
-          <Link
-            to="/products"
-            className="mt-8 border-b border-navy-900/25 pb-1 font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-navy-900 transition-colors hover:border-gold-500 hover:text-gold-700"
-          >
-            Back to catalogue
-          </Link>
+          <div className="mt-6 flex items-center gap-5">
+            {query.error ? (
+              <button
+                type="button"
+                onClick={query.reload}
+                className="border-b border-navy-900/25 pb-1 font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-navy-900 transition-colors hover:border-gold-500 hover:text-gold-700"
+              >
+                Try again
+              </button>
+            ) : null}
+            <Link
+              to="/products"
+              className="border-b border-navy-900/25 pb-1 font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-navy-900 transition-colors hover:border-gold-500 hover:text-gold-700"
+            >
+              Back to catalogue
+            </Link>
+          </div>
         </div>
       </div>
     );

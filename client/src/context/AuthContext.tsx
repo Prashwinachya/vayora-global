@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError, api } from '../lib/api';
 import type { AdminUser } from '../lib/types';
+import { useLocation } from 'react-router-dom';
 
 interface AuthContextValue {
   admin: AdminUser | null;
@@ -13,11 +14,19 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const shouldRestoreSession = pathname.startsWith('/admin');
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!shouldRestoreSession) {
+      setLoading(false);
+      return;
+    }
+
     let active = true;
+    setLoading(true);
     api
       .get<{ admin: AdminUser }>('/auth/me', true)
       .then((response) => {
@@ -34,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [shouldRestoreSession]);
 
   const login = useCallback(async (email: string, password: string) => {
     const response = await api.post<{ admin: AdminUser }>(

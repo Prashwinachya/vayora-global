@@ -15,6 +15,7 @@
   }
 
   html {
+    position: relative;
     scroll-behavior: smooth;
     /* Prevents any stray horizontal overflow on small screens. */
     overflow-x: hidden;
