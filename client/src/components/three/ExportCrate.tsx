@@ -22,16 +22,21 @@ interface ExportCrateProps {
   textures: TextureLibrary;
   /** Driven every frame by the stage; rotates the hinged lid. */
   lidRef: MutableRefObject<Group | null>;
+  doorLeftRef: MutableRefObject<Group | null>;
+  doorRightRef: MutableRefObject<Group | null>;
+  lowPower: boolean;
 }
 
 /**
  * Dark-walnut export crate with brushed-gold corner brackets, hinge hardware
  * and a stencilled lid. Everything is generated from the procedural library.
  */
-export function ExportCrate({ textures, lidRef }: ExportCrateProps) {
+export function ExportCrate({ textures, lidRef, doorLeftRef, doorRightRef, lowPower }: ExportCrateProps) {
   const half = CRATE.width / 2;
   const halfDepth = CRATE.depth / 2;
   const wall = CRATE.wall;
+  const doorHeight = CRATE.height - wall;
+  const doorWidth = CRATE.width / 2 - wall * 0.25;
 
   const slats = useMemo(
     () => Array.from({ length: CRATE.slatCount }, (_, index) => index),
@@ -58,10 +63,7 @@ export function ExportCrate({ textures, lidRef }: ExportCrateProps) {
       {/* Four timber walls. Front and back carry brass reveal strips. */}
       {(
         [
-          { key: 'front', position: [0, CRATE.height / 2, halfDepth - wall / 2], size: [CRATE.width, CRATE.height, wall] },
           { key: 'back', position: [0, CRATE.height / 2, -halfDepth + wall / 2], size: [CRATE.width, CRATE.height, wall] },
-          { key: 'left', position: [-half + wall / 2, CRATE.height / 2, 0], size: [wall, CRATE.height, CRATE.depth - wall * 2] },
-          { key: 'right', position: [half - wall / 2, CRATE.height / 2, 0], size: [wall, CRATE.height, CRATE.depth - wall * 2] },
         ] as Array<{ key: string; position: [number, number, number]; size: [number, number, number] }>
       ).map((panel) => (
         <mesh key={panel.key} position={panel.position} castShadow receiveShadow>
@@ -76,6 +78,87 @@ export function ExportCrate({ textures, lidRef }: ExportCrateProps) {
           />
         </mesh>
       ))}
+
+      {/* Recessed glass side panels keep the cargo visible through the frame. */}
+      {[-1, 1].map((side) => (
+        <mesh
+          key={`glass-${side}`}
+          position={[side * (half - wall / 2), CRATE.height / 2, 0]}
+          rotation={[0, Math.PI / 2, 0]}
+        >
+          <planeGeometry args={[CRATE.depth - wall * 2.5, doorHeight - wall * 1.5]} />
+          <meshPhysicalMaterial
+            color="#9EB4C8"
+            transparent
+            opacity={0.16}
+            roughness={0.16}
+            metalness={0.08}
+            clearcoat={lowPower ? 0.45 : 0.85}
+            clearcoatRoughness={0.08}
+            transmission={lowPower ? 0 : 0.08}
+            thickness={0.04}
+            side={DoubleSide}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
+
+      {/* Split front doors swing open on opposite hinges. */}
+      <group ref={doorLeftRef} position={[-half + wall / 2, CRATE.height / 2, halfDepth - wall / 2]}>
+        <mesh position={[doorWidth / 2, 0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[doorWidth, doorHeight, wall]} />
+          <meshStandardMaterial
+            map={textures.timber.map}
+            normalMap={textures.timber.normalMap}
+            roughnessMap={textures.timber.roughnessMap}
+            normalScale={NORMAL_SOFT}
+            roughness={1}
+            metalness={0.05}
+          />
+        </mesh>
+        <mesh position={[doorWidth - 0.085, 0, wall / 2 + 0.018]}>
+          <boxGeometry args={[0.035, doorHeight * 0.76, 0.025]} />
+          <meshStandardMaterial
+            map={brass.map}
+            normalMap={brass.normalMap}
+            roughnessMap={brass.roughnessMap}
+            roughness={0.28}
+            metalness={0.96}
+          />
+        </mesh>
+        <mesh position={[doorWidth - 0.14, 0, wall / 2 + 0.035]}>
+          <boxGeometry args={[0.12, 0.17, 0.035]} />
+          <meshStandardMaterial map={brass.map} roughness={0.28} metalness={0.96} />
+        </mesh>
+      </group>
+
+      <group ref={doorRightRef} position={[half - wall / 2, CRATE.height / 2, halfDepth - wall / 2]}>
+        <mesh position={[-doorWidth / 2, 0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[doorWidth, doorHeight, wall]} />
+          <meshStandardMaterial
+            map={textures.timber.map}
+            normalMap={textures.timber.normalMap}
+            roughnessMap={textures.timber.roughnessMap}
+            normalScale={NORMAL_SOFT}
+            roughness={1}
+            metalness={0.05}
+          />
+        </mesh>
+        <mesh position={[-doorWidth + 0.085, 0, wall / 2 + 0.018]}>
+          <boxGeometry args={[0.035, doorHeight * 0.76, 0.025]} />
+          <meshStandardMaterial
+            map={brass.map}
+            normalMap={brass.normalMap}
+            roughnessMap={brass.roughnessMap}
+            roughness={0.28}
+            metalness={0.96}
+          />
+        </mesh>
+        <mesh position={[-doorWidth + 0.14, 0, wall / 2 + 0.035]}>
+          <boxGeometry args={[0.12, 0.17, 0.035]} />
+          <meshStandardMaterial map={brass.map} roughness={0.28} metalness={0.96} />
+        </mesh>
+      </group>
 
       {/* Vertical brass reveals on the visible walls */}
       {slats.map((index) => {
@@ -95,6 +178,32 @@ export function ExportCrate({ textures, lidRef }: ExportCrateProps) {
           </mesh>
         );
       })}
+
+      {/* Octagonal corner posts soften the frame edges and protect the crate. */}
+      {[
+        [-half, halfDepth],
+        [half, halfDepth],
+        [-half, -halfDepth],
+        [half, -halfDepth],
+      ].map(([x, z], index) => (
+        <mesh
+          key={`post-${index}`}
+          position={[x, CRATE.height / 2, z]}
+          rotation={[0, Math.PI / 8, 0]}
+          castShadow
+          receiveShadow
+        >
+          <cylinderGeometry args={[0.105, 0.105, CRATE.height, 8]} />
+          <meshStandardMaterial
+            map={textures.timber.map}
+            normalMap={textures.timber.normalMap}
+            roughnessMap={textures.timber.roughnessMap}
+            normalScale={NORMAL_SOFT}
+            roughness={0.82}
+            metalness={0.04}
+          />
+        </mesh>
+      ))}
 
       {/* Top rim band */}
       <mesh position={[0, CRATE.height - 0.022, 0]}>

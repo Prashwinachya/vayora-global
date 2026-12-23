@@ -14,7 +14,7 @@ export const PHOTO = {
   warehouseTeam: '/images/warehouse.jpg',
   qualityInspection: '/images/warehouse.jpg',
   tradeDocuments: '/images/trade-documents.jpg',
-  worldTradeRoutes: '/images/container-port.jpg',
+  spices: '/images/spices.jpg',
   globeGold: '/images/container-port.jpg',
   handshakeTrade: '/images/trade-documents.jpg',
   roadFreight: '/images/warehouse.jpg',
@@ -32,7 +32,7 @@ export function resolveImageSource(src: string | null | undefined): string | nul
 
   const prompt = new URL(src).searchParams.get('prompt')?.toLowerCase() ?? '';
 
-  if (/spice|pepper|chilli|turmeric/.test(prompt)) return '/images/spices.jpg';
+  if (/spice|pepper|chilli|turmeric/.test(prompt)) return PHOTO.spices;
   if (/textile|cotton|yarn|towel/.test(prompt)) return PHOTO.textileMill;
   if (/seafood|shrimp|fish|mackerel/.test(prompt)) return '/images/seafood.jpg';
   if (/document|paperwork|bill of lading|customs/.test(prompt)) return PHOTO.tradeDocuments;

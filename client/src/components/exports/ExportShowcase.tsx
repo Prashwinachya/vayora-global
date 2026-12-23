@@ -62,14 +62,20 @@ export function ExportShowcase() {
 
   return (
     <section
-      className="relative h-[min(76svh,700px)] min-h-[480px] overflow-hidden bg-navy-950 max-md:h-[min(78svh,720px)] max-md:min-h-[560px]"
+      className="relative overflow-hidden bg-navy-950 py-8 sm:py-12"
       aria-label="Interactive 3D export product stage"
     >
-      <Preloader progress={progress} visible={!failed} contained />
+      {!failed ? (
+        <div className="shell">
+          <div className="relative mx-auto aspect-[4/3] min-h-[240px] w-full max-w-[760px] overflow-hidden border border-white/10 bg-[#0A1322] sm:max-h-[440px] sm:min-h-[300px]">
+            <Preloader progress={progress} visible contained />
+          </div>
+        </div>
+      ) : null}
 
       {failed ? (
-        <div className="relative flex min-h-[360px] h-full items-center justify-center px-5 py-10">
-          <div className="w-full max-w-[560px] border border-gold-500/30 bg-navy-900/70 p-8 backdrop-blur-xl">
+        <div className="shell mt-5">
+          <div className="mx-auto w-full max-w-[560px] border border-gold-500/30 bg-navy-900/70 p-6 backdrop-blur-xl sm:p-8">
             <h2 className="font-serif text-[24px] leading-tight text-ivory-100">
               The 3D stage could not be prepared
             </h2>

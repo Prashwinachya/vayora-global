@@ -236,8 +236,8 @@ function PositioningBand() {
           <div className="relative">
             <Parallax distance={40} className="overflow-hidden">
               <SmartImage
-                src={PHOTO.worldTradeRoutes}
-                alt="Global trade routes spanning the world's oceans"
+                src={PHOTO.spices}
+                alt="A selection of whole and ground spices"
                 ratio="aspect-[4/3]"
               />
             </Parallax>
@@ -398,9 +398,16 @@ export default function Home() {
       <Suspense
         fallback={
           <div
-            className="h-[min(76svh,700px)] min-h-[480px] bg-navy-950 max-md:h-[min(78svh,720px)] max-md:min-h-[560px]"
-            aria-hidden
-          />
+            className="bg-navy-950 px-5 py-8 sm:px-8 sm:py-12"
+            role="status"
+            aria-label="Preparing the 3D export stage"
+          >
+            <div className="mx-auto grid aspect-[4/3] min-h-[220px] w-full max-w-[760px] place-items-center border border-white/10 bg-[#0A1322] sm:max-h-[420px]">
+              <p className="font-serif text-[clamp(1.25rem,3vw,1.8rem)] text-ivory-100">
+                Preparing the 3D export stage
+              </p>
+            </div>
+          </div>
         }
       >
         <ExportShowcase />
