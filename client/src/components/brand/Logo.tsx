@@ -37,8 +37,7 @@ const TONE_COLOR: Record<LogoTone, { v: string; word: string; global: string; di
 };
 
 /**
- * The VAYORA GLOBAL logo mark: a navy "V" with a champagne-gold aircraft
- * trail climbing away from its right arm toward a stylised aircraft.
+ * The VAYORA GLOBAL logo mark: a bold V crossed by a champagne-gold flight path.
  */
 export function LogoMark({
   className,
@@ -60,9 +59,9 @@ export function LogoMark({
   } as unknown as Variants;
 
   const vVariants = {
-    initial: { pathLength: 0 },
-    animate: { pathLength: 1 },
-  } as unknown as Variants;
+    initial: { opacity: 0, y: 3 },
+    animate: { opacity: 1, y: 0 },
+  } as Variants;
 
   return (
     <svg
@@ -82,11 +81,21 @@ export function LogoMark({
         </linearGradient>
       </defs>
 
-      {/* Aircraft trail — a single elegant arc rising from the V's right arm */}
+      {/* The V */}
       <motion.path
-        d="M52 14 C 58 12.6, 64.5 9.8, 74 6.2"
+        d="M12 12H25L40 41 55 12H68L46 58C43 64 36 64 33 58Z"
+        fill={colors.v}
+        variants={animate ? vVariants : undefined}
+        initial={animate ? 'initial' : undefined}
+        animate={animate ? 'animate' : undefined}
+        transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
+      />
+
+      {/* Aircraft trail */}
+      <motion.path
+        d="M7 59 C 21 46, 45 37, 87 14"
         stroke={`url(#${gradientId})`}
-        strokeWidth="2.6"
+        strokeWidth="4"
         strokeLinecap="round"
         variants={animate ? trailVariants : undefined}
         initial={animate ? 'initial' : undefined}
@@ -94,47 +103,16 @@ export function LogoMark({
         transition={{ duration: 1.5, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
       />
 
-      {/* Waypoint markers along the route */}
-      {[
-        [60.5, 11.6],
-        [67.5, 8.9],
-      ].map(([cx, cy], index) => (
-        <motion.circle
-          key={`${cx}-${cy}`}
-          cx={cx}
-          cy={cy}
-          r="1.5"
-          fill="#B18A48"
-          initial={animate ? { opacity: 0, scale: 0 } : undefined}
-          animate={animate ? { opacity: 0.55, scale: 1 } : undefined}
-          transition={{ duration: 0.5, delay: 1.35 + index * 0.18 }}
-        />
-      ))}
-
       {/* Aircraft */}
       <motion.g
-        transform="translate(70 0) rotate(-22) scale(0.62)"
+        transform="translate(77 7) rotate(-22) scale(0.58)"
         fill={`url(#${gradientId})`}
         initial={animate ? { opacity: 0 } : undefined}
         animate={animate ? { opacity: 1 } : undefined}
         transition={{ duration: 0.7, delay: 1.75 }}
       >
-        <path d="M2 12 L22 2 L11 13 Z" />
-        <path d="M11 13 L22 2 L14 22 Z" opacity="0.82" />
+        <path d="M1 13 24 1 16 13 24 15 22 17 14 16 8 24 6 23 9 15Z" />
       </motion.g>
-
-      {/* The V */}
-      <motion.path
-        d="M14 14 L33 58 L52 14"
-        stroke={colors.v}
-        strokeWidth="8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        variants={animate ? vVariants : undefined}
-        initial={animate ? 'initial' : undefined}
-        animate={animate ? 'animate' : undefined}
-        transition={{ duration: 1.15, ease: [0.65, 0, 0.35, 1] }}
-      />
     </svg>
   );
 }

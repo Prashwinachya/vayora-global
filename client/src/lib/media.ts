@@ -3,7 +3,7 @@
  * of third-party image-generation services.
  */
 export const PHOTO = {
-  heroShip: '/images/container-ship.jpg',
+  heroShip: '/images/container-ship-teal.jpg',
   heroPort: '/images/container-port.jpg',
   heroPlane: '/images/cargo-plane.jpg',
   heroWarehouse: '/images/warehouse.jpg',
@@ -19,9 +19,10 @@ export const PHOTO = {
   handshakeTrade: '/images/trade-documents.jpg',
   roadFreight: '/images/warehouse.jpg',
   reeferContainer: '/images/warehouse.jpg',
+  containerYard: '/images/container-yard.jpg',
   bulkVessel: '/images/container-ship.jpg',
   cargoAircraftNight: '/images/cargo-plane.jpg',
-  portAtNight: '/images/container-port.jpg',
+  portAtNight: '/images/container-ship-night.jpg',
   tradeMeeting: '/images/trade-documents.jpg',
   textileMill: '/images/textile-mill.jpg',
 } as const;

@@ -64,7 +64,7 @@ export const SERVICES: ServiceContent[] = [
       'Landed cost breakdown per consignment',
     ],
     icon: 'PackageCheck',
-    image: PHOTO.warehouseRows,
+    image: PHOTO.containerYard,
   },
   {
     slug: 'product-sourcing',
@@ -104,7 +104,7 @@ export const SERVICES: ServiceContent[] = [
       'Customs documentation coordination',
     ],
     icon: 'Route',
-    image: PHOTO.portCranesDetail,
+    image: PHOTO.portAtNight,
   },
 ];
 
